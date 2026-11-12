@@ -52,13 +52,15 @@ ppdo-cli identity add [options] <name>
 
 | Option | Description |
 |---|---|
-| `--tenant <id\|domain>` | Entra tenant ID or domain |
+| `--tenant <id\|domain>` | Entra tenant ID or domain (required, except for pat) |
 | `--username <upn>` | Account to sign in as (required for broker, browser, `device_code`) |
-| `--method <method>` | How to sign in (default: browser) (choices: "broker", "browser", "`device_code`", "`az_cli`", "spn") |
+| `--method <method>` | How to sign in (default: browser) (choices: "broker", "browser", "`device_code`", "`az_cli`", "spn", "pat") |
 | `--client-id <id>` | App (client) ID; default: the Azure CLI's public client |
 | `--config-dir <path>` | `az_cli` only: `AZURE_CONFIG_DIR` for this identity |
 | `--secret-env <VAR>` | spn only: env var holding the client secret |
 | `--certificate <path>` | spn only: certificate (PEM) path |
+| `--organization <org>` | Pat only: the one Azure DevOps organization the PAT is for |
+| `--pat-env <VAR>` | Pat only: env var holding the PAT (for pipelines); otherwise auth login stores it encrypted |
 
 ### identity list
 
@@ -108,11 +110,13 @@ ppdo-cli identity update [options] <name>
 |---|---|
 | `--tenant <id\|domain>` | Entra tenant ID or domain |
 | `--username <upn>` | Account to sign in as (required for broker, browser, `device_code`) |
-| `--method <method>` | How to sign in (default: browser) (choices: "broker", "browser", "`device_code`", "`az_cli`", "spn") |
+| `--method <method>` | How to sign in (default: browser) (choices: "broker", "browser", "`device_code`", "`az_cli`", "spn", "pat") |
 | `--client-id <id>` | App (client) ID; default: the Azure CLI's public client |
 | `--config-dir <path>` | `az_cli` only: `AZURE_CONFIG_DIR` for this identity |
 | `--secret-env <VAR>` | spn only: env var holding the client secret |
 | `--certificate <path>` | spn only: certificate (PEM) path |
+| `--organization <org>` | Pat only: the one Azure DevOps organization the PAT is for |
+| `--pat-env <VAR>` | Pat only: env var holding the PAT (for pipelines); otherwise auth login stores it encrypted |
 
 ## group
 
@@ -373,6 +377,7 @@ ppdo-cli auth login                   sign in every identity the default environ
 |---|---|
 | `--service <service>` | (choices: "dv", "dataverse", "ado", "devops") |
 | `--device-code` | Use the device code flow this time |
+| `--expires <date>` | Pat only: the PAT's expiry date (YYYY-MM-DD), to be warned before it ends |
 
 ### auth logout
 

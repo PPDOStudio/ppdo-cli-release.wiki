@@ -22,6 +22,24 @@ The link belongs to another sign-in, or to one that has finished or expired (aft
 **"the Windows broker is unavailable"**
 Switch the identity to the browser method: `ppdo-cli identity update <identity> --method browser`.
 
+**"storing a PAT for 'x' needs a person at a terminal" (exit code 7)**
+Run `ppdo-cli auth login <identity>` yourself, in a terminal. An agent or a script can't store a PAT.
+
+**"the PAT belongs to other@contoso.com, but identity 'x' expects you@contoso.com"**
+The PAT was created by another account. Create it while signed in to Azure DevOps as the identity's `--username`, or fix the username with `ppdo-cli identity update`.
+
+**"this PAT is also stored for identity 'y', which is for another organization"**
+The PAT is probably for "All accessible organizations". Create a PAT for this one organization only.
+
+**"the PAT for 'x' was rejected" or "expired" (exit code 3)**
+The PAT expired, was revoked, lacks a scope the command needs, or is for another organization. Create a new one with the scopes you need and run `ppdo-cli auth login <identity> --expires <date>` (or set the identity's `pat_env` variable).
+
+**"refusing to send the PAT for 'x' to organization 'y'" (exit code 7)**
+A PAT identity reaches its own organization only. Use another identity for the other organization.
+
+**"refusing to store a PAT unencrypted: DPAPI is not available"**
+On Windows, reinstall ppdo-cli so npm installs the optional `@azure/msal-node-extensions` package, or set `--pat-env` on the identity and keep the PAT in that variable.
+
 **A sign-in needs MFA again, or a policy changed**
 The error says your session needs a fresh sign-in. Run `ppdo-cli auth login <identity>`.
 

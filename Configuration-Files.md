@@ -102,13 +102,15 @@ One account in one tenant.
 
 | Key | Meaning |
 |---|---|
-| `tenant` | Entra tenant ID or domain. Required. |
-| `method` | `browser` (default), `broker`, `device_code`, `az_cli` or `spn`. See [Signing in](Signing-In#sign-in-methods). |
-| `username` | The account to sign in as (UPN). Required for `browser`, `broker` and `device_code`; a sign-in as anyone else is refused. |
+| `tenant` | Entra tenant ID or domain. Required, except for `pat`. |
+| `method` | `browser` (default), `broker`, `device_code`, `az_cli`, `spn` or `pat`. See [Signing in](Signing-In#sign-in-methods). |
+| `username` | The account to sign in as (UPN). Required for `browser`, `broker`, `device_code` and `pat`; a sign-in (or a PAT) for anyone else is refused. |
 | `client_id` | The app (client) ID. For `spn`, the service principal's ID. For the other methods it defaults to the Azure CLI's public client; set it only to sign in through your own app registration. |
 | `config_dir` | `az_cli` only: the `AZURE_CONFIG_DIR` to use, so one identity can have its own `az login`. |
 | `secret_env` | `spn` only: the name of the environment variable that holds the client secret. The secret itself is never stored. |
 | `certificate` | `spn` only, instead of `secret_env`: a PEM file with the private key and the certificate, or a PFX/P12 file without a password. |
+| `organization` | `pat` only, and required: the one Azure DevOps organization the PAT is for. |
+| `pat_env` | `pat` only: the name of the environment variable that holds the PAT, for pipelines. Without it, `ppdo-cli auth login` stores the PAT. See [Signing in](Signing-In#azure-devops-with-a-pat). |
 
 ### groups.&lt;name&gt;
 
@@ -131,7 +133,7 @@ One Dataverse environment or one DevOps project. Exactly one of:
 
 ### When the file is wrong
 
-ppdo-cli checks the rules every time it reads the file. A mistake made by hand stops every command with exit code 2 and names the file to fix. A value such as `"mode": "Full"` is refused, not read as `read-only`.
+ppdo-cli checks the rules every time it reads the file. A mistake made by hand stops every command with exit code 2 and names the file to fix. A value such as `"mode": "Full"` is refused, not read as `read-only`. A group whose identity uses `pat` may hold only DevOps environments of that identity's `organization`.
 
 A group whose `identity` names an identity that isn't in the file is still read: commands that use it stop with "no identity named …". Add the identity again with `ppdo-cli identity add`.
 

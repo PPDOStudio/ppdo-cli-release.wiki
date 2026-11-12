@@ -30,6 +30,7 @@ ppdo-cli refuses any change that breaks these, and checks them again each time i
 - An environment name is used once, in one group only.
 - A Dataverse URL or DevOps project belongs to one environment only, so it always has exactly one account and one mode. (URLs are compared without case.)
 - Every environment has a Dataverse URL or a DevOps project.
+- A group whose identity uses a PAT holds only DevOps projects in that PAT's organization. See [Signing in](Signing-In#azure-devops-with-a-pat).
 
 This is what makes the modes safe: a production environment in a `read-only` group can't also be reached through a writable group.
 

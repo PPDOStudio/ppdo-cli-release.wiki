@@ -82,3 +82,4 @@ steps:
 - `dv solution import` without `--async` only starts the import. In a pipeline, pass `--async` so the step waits and fails if the import fails.
 - `-o ndjson` and `-q` make output easy to process in later steps.
 - For a long-lived service account that you also use from your own machine, an identity with `--method spn` is an alternative. See [Signing in](Signing-In#sign-in-methods).
+- For Azure DevOps only, an identity with `--method pat` and `--pat-env <VAR>` reads a personal access token from that variable. See [Signing in](Signing-In#in-a-pipeline).
