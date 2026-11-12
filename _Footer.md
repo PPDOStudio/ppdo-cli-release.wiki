@@ -1,0 +1,1 @@
+ppdo-cli is part of [Power Platform DevOps Studio](https://powerplatformdevops.studio/) · Install: `npm i -g @ppdostudio/ppdo-cli@beta` · [Free Use Licence](https://github.com/PPDOStudio/ppdo-cli-release/blob/main/LICENSE) · [Report an issue](https://github.com/PPDOStudio/ppdo-cli-release/issues)
