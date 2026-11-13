@@ -1,6 +1,6 @@
 # Dataverse: flows, plug-ins and configuration
 
-Environment variables, connection references and connections; cloud flows and other processes; plug-in registrations and trace logs; and system jobs.
+Environment variables, connection references and connections; cloud flows and other processes; plug-in registrations (also from attributes on the plug-in classes) and trace logs; and system jobs.
 
 Every command also takes the [global options](Command-Reference#global-options). The **class** says what a command may do: see [Command reference](Command-Reference#command-classes).
 
@@ -21,6 +21,9 @@ Every command also takes the [global options](Command-Reference#global-options).
 | [`dv workflow swap-connref`](#dv-workflow-swap-connref) | W | Point a cloud flow at another connection reference |
 | [`dv plugin assembly get`](#dv-plugin-assembly-get) | R | One assembly's version, size and SHA-256; save it or compare it with a DLL |
 | [`dv plugin assembly list`](#dv-plugin-assembly-list) | R | Plugin assemblies with their versions |
+| [`dv plugin inspect`](#dv-plugin-inspect) | L | Read the registration attributes of a plugin DLL and check them |
+| [`dv plugin migrate`](#dv-plugin-migrate) | R | Print registration attributes for the classes of a DLL that use spkl attributes |
+| [`dv plugin register`](#dv-plugin-register) | W | Register a plugin DLL from its attributes in a development environment |
 | [`dv plugin stats`](#dv-plugin-stats) | R | Run statistics per plugin type: executions, failures, crashes, time |
 | [`dv plugin step disable`](#dv-plugin-step-disable) | W | Turn plugin steps off: those named, or every step of an assembly |
 | [`dv plugin step enable`](#dv-plugin-step-enable) | W | Turn plugin steps on: those named, or every step of an assembly |
@@ -346,6 +349,76 @@ ppdo-cli dv plugin assembly list [options]
 | `--hidden` | Include hidden (system) assemblies |
 | `--limit <n>` | Return at most n rows (default 100) |
 | `--all` | Return every row (no cap) |
+
+### dv plugin inspect
+
+Read the registration attributes of a plugin DLL and check them.
+
+**Class:** L (Local config or cache only)
+
+```text
+ppdo-cli dv plugin inspect [options] <file>
+```
+
+read the registration attributes of a plugin DLL and check them
+
+Prints the manifest: each class with its steps, images, Custom API and workflow activity, from the registration attributes (PluginRegistration.cs) or spkl attributes. Reads the DLL without loading it (no .NET needed). Exits 1 if the attributes have an error.
+
+See [Registering plug-ins from attributes](Registering-Plug-ins-from-Attributes).
+
+| Argument | Description |
+|---|---|
+| `file` | The plugin assembly (.dll) |
+
+### dv plugin migrate
+
+Print registration attributes for the classes of a DLL that use spkl attributes.
+
+**Class:** R (Read)
+
+```text
+ppdo-cli dv plugin migrate [options] <file>
+```
+
+print registration attributes for the classes of a DLL that use spkl attributes
+
+For each class with CrmPluginRegistration, prints the PluginStep, CustomApi and WorkflowActivity attributes that give the same registration, with the Id of each step in the environment. Does not change source files. Lists what cannot be converted (images of type Both, Offline).
+
+| Argument | Description |
+|---|---|
+| `file` | The plugin assembly (.dll) |
+
+### dv plugin register
+
+Register a plugin DLL from its attributes in a development environment.
+
+**Class:** W (Write); D (Delete) with `--prune` or `--force`
+
+```text
+ppdo-cli dv plugin register [options] [file]
+```
+
+register a plugin DLL from its attributes in a development environment
+
+Makes the environment match the attributes: the assembly, plugin types, steps, images, Custom APIs and workflow activities, in two change sets. Use --dry-run first: it prints the plan. Only for development environments: test and production get plugins through the solution. With no file, registers each assembly in plugins.assemblies of .ppdo-cli.json. Stops (exit 6) when a registered step or type is not in the code, unless --prune or --keep-undeclared; and when a Custom API column that cannot change has changed, unless --force. --prune and --force need mode full.
+
+See [Registering plug-ins from attributes](Registering-Plug-ins-from-Attributes).
+
+| Argument | Description |
+|---|---|
+| `file` | The plugin assembly (.dll) |
+
+| Option | Description |
+|---|---|
+| `--solution <name>` | Add the assembly, steps and Custom APIs to this unmanaged solution |
+| `--no-solution` | Do not use the solution of .ppdo-cli.json for this run |
+| `--assembly` | Only the part assembly: content, plugin types, workflow activities |
+| `--steps` | Only the part steps: steps and images |
+| `--apis` | Only the part apis: Custom APIs, parameters and properties |
+| `--prune` | Delete registered steps, images and types that the code does not declare |
+| `--keep-undeclared` | Leave registered steps and images that the code does not declare |
+| `--force` | Delete or replace Custom API rows when needed (columns that cannot change) |
+| `--add-bound-apis` | With --solution: also add Custom APIs that use Define = false |
 
 ### dv plugin stats
 

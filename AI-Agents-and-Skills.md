@@ -11,13 +11,14 @@ ppdo-cli is built for coding agents such as Claude Code and GitHub Copilot. The 
 
 ## Install the skills
 
-ppdo-cli ships three agent skills that teach an agent the commands and how to use them safely:
+ppdo-cli ships four agent skills that teach an agent the commands and how to use them safely:
 
 | Skill | Covers |
 |---|---|
 | `ppdo-cli` | Load first: checking the account and environment, modes, exit codes, output, and the raw `api` commands |
 | `ppdo-cli-dataverse` | Data, metadata, solutions and source folders, flows and plug-ins, security, and finding out why something failed or changed |
 | `ppdo-cli-devops` | Repos, pull requests, work items, pipelines and failed runs |
+| `ppdo-cli-plugins` | Registering plug-ins from attributes: the attribute file `PluginRegistration.cs`, setting it up in a project, adding steps and Custom APIs, `dv plugin register`, and moving from spkl. See [Registering plug-ins from attributes](Registering-Plug-ins-from-Attributes) |
 
 Together they list every `dv`, `ado` and `graph` command with all of its options.
 

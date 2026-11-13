@@ -34,6 +34,7 @@ ppdo-cli is in **beta**: commands, options and output can still change between b
 | [Working with several environments](Working-with-Several-Environments) | Switch environments, pin them to a repo, or read from many at once |
 | [Moving solutions between environments](Moving-Solutions-Between-Environments) | Export, import, upgrade and check a solution |
 | [Solutions in source control](Solutions-in-Source-Control) | Keep solutions in git without pac: clone, sync, unpack, pack |
+| [Registering plug-ins from attributes](Registering-Plug-ins-from-Attributes) | Declare steps, images and Custom APIs on the plug-in classes and register them in a development environment; move from spkl |
 | [Running in pipelines](Running-in-Pipelines) | Run commands as an app (service principal), with no config |
 | [Troubleshooting](Troubleshooting) | Fix sign-in, mode and PowerShell problems |
 

@@ -16,6 +16,7 @@
 - [Working with several environments](Working-with-Several-Environments)
 - [Moving solutions between environments](Moving-Solutions-Between-Environments)
 - [Solutions in source control](Solutions-in-Source-Control)
+- [Registering plug-ins from attributes](Registering-Plug-ins-from-Attributes)
 - [Running in pipelines](Running-in-Pipelines)
 - [Troubleshooting](Troubleshooting)
 

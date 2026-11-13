@@ -148,7 +148,14 @@ Pins environments for one repo, by name, so everyone and every agent working in 
 }
 ```
 
-Write it with `ppdo-cli env pin dev platform`, and remove it with `ppdo-cli env unpin`. ppdo-cli looks for it from the current folder up to the git root (outside a git repo, only in the current folder). The names must exist in each person's own `config.json`. See [Working with several environments](Working-with-Several-Environments#pin-environments-to-a-repo).
+Write the pins with `ppdo-cli env pin dev platform`, and remove them with `ppdo-cli env unpin`. The names must exist in each person's own `config.json`. See [Working with several environments](Working-with-Several-Environments#pin-environments-to-a-repo).
+
+The file can hold other sections too, for example the `plugins` section of [Registering plug-ins from attributes](Registering-Plug-ins-from-Attributes#project-settings):
+
+- ppdo-cli uses the nearest `.ppdo-cli.json` that pins an environment, from the current folder up to the git root (outside a git repo, only in the current folder). A file that pins no environment, such as one with only a `plugins` section, is skipped, and the search goes on. With no pin found, the default (`ppdo-cli env use`) applies. A file that is not valid JSON is an error.
+- A file that pins only one service does not stop the other: a `.ppdo-cli.json` with only `devops` leaves Dataverse commands on their default.
+- `env pin` changes only the `dataverse` and `devops` keys and keeps every other key (`$schema`, `plugins`, ...).
+- `env unpin` removes only the pins. It deletes the file only when nothing else is left in it (a `$schema` alone counts as nothing). Its output says which: `removed` is the deleted file, or `null` with `unpinned` and `kept` when the file stays.
 
 ## The JSON schema
 
