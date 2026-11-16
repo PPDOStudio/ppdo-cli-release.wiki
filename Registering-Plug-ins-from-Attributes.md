@@ -89,6 +89,10 @@ ppdo-cli dv solution sync solutions/ContosoCore --env dev
 
 ppdo-cli never deletes a Custom API, a request parameter or a response property without `--force`. It moves a Custom API to another plug-in class with no flag. It never changes managed or hidden rows.
 
+**Renaming a plug-in class.** Keep the `Id` of each step. The old class is still registered, so `register` stops; run it with `--prune`. Each step is deleted with the old class and made again with the same id on the new class, and a Custom API on the old class moves to the new one.
+
+A DLL in which no class has a registration attribute stops `register`, so a wrong build can't remove the registrations. Classes that an `exclude` pattern names are left as they are.
+
 ## Project settings
 
 A `plugins` section in `.ppdo-cli.json` lets one command register every assembly of the project:
@@ -114,6 +118,7 @@ ppdo-cli dv plugin register
 - `runAs`: for each alias, the user (id or domain name) in each environment.
 - `secureConfig`: for each alias, the environment variable that holds the value.
 - `--solution` on the command line wins over the file; `--no-solution` turns it off for one run.
+- ppdo-cli uses the nearest `.ppdo-cli.json` that has a `plugins` section, so a file in a subfolder that only pins environments doesn't hide it.
 
 ## Moving from spkl
 
