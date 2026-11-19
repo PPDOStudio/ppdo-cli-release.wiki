@@ -1,12 +1,12 @@
 # Command reference
 
-ppdo-cli has 188 commands in four areas. Each reference page below lists its commands with their usage, examples, arguments and options. The pages are generated from ppdo-cli's own `--help`, so they match the CLI.
+ppdo-cli has 196 commands in four areas. Each reference page below lists its commands with their usage, examples, arguments and options. The pages are generated from ppdo-cli's own `--help`, so they match the CLI.
 
 | Page | Commands |
 |---|---|
 | [Setup and sign-in](Setup-and-Sign-In-Commands) | `identity`, `group`, `env`, `auth`, `whoami`, `commands`, `skills` |
 | **Dataverse** (`dv`, or `dataverse`) | |
-| [Data](Dataverse-Data-Commands) | `api`, `query`, `get`, `create`, `update`, `delete`, `upsert`, `batch`, `associate`, `disassociate`, `fn`, `action`, `history` |
+| [Data](Dataverse-Data-Commands) | `api`, `query`, `get`, `create`, `update`, `delete`, `upsert`, `batch`, `associate`, `disassociate`, `fn`, `action`, `history`, and `data`: configuration data as YAML files |
 | [Metadata](Dataverse-Metadata-Commands) | `metadata`: tables, columns, choices and keys |
 | [Solutions](Dataverse-Solution-Commands) | `solution`, `publisher`, `component`, `dependency` |
 | [Flows, plug-ins and configuration](Dataverse-Automation-Commands) | `envvar`, `connref`, `connection`, `workflow`, `plugin`, `job` |

@@ -112,5 +112,6 @@ This shows the result, the counts per status and each failed component with its 
 ## Related
 
 - [Solutions in source control](Solutions-in-Source-Control): keep the solution in git and build the zip from it.
+- [Configuration data in source control](Configuration-Data-in-Source-Control): import the configuration data of the solution after the solution import.
 - [Running in pipelines](Running-in-Pipelines): run the import from a pipeline as a service principal.
 - All options: [Dataverse: solutions](Dataverse-Solution-Commands).

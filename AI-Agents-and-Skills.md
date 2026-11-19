@@ -11,13 +11,14 @@ ppdo-cli is built for coding agents such as Claude Code and GitHub Copilot. The 
 
 ## Install the skills
 
-ppdo-cli ships four agent skills that teach an agent the commands and how to use them safely:
+ppdo-cli ships five agent skills that teach an agent the commands and how to use them safely:
 
 | Skill | Covers |
 |---|---|
 | `ppdo-cli` | Load first: checking the account and environment, modes, exit codes, output, and the raw `api` commands |
 | `ppdo-cli-dataverse` | Data, metadata, solutions and source folders, flows and plug-ins, security, and finding out why something failed or changed |
 | `ppdo-cli-devops` | Repos, pull requests, work items, pipelines and failed runs |
+| `ppdo-cli-data` | Configuration data with `dv data`: the `reference-data` folder and its file formats, overlays, deletes, errors, the conversion from Configuration Migration Tool files, and pipeline steps. See [Configuration data in source control](Configuration-Data-in-Source-Control) |
 | `ppdo-cli-plugins` | Registering plug-ins from attributes: the attribute file `PluginRegistration.cs`, setting it up in a project, adding steps and Custom APIs, `dv plugin register`, and moving from spkl. See [Registering plug-ins from attributes](Registering-Plug-ins-from-Attributes) |
 
 Together they list every `dv`, `ado` and `graph` command with all of its options.
@@ -53,6 +54,8 @@ After you update ppdo-cli, run `skills install` again so copied skills match the
 4. Install the skills.
 
 The skills tell the agent to run `ppdo-cli whoami` first, to check the mode against its plan, to tell you which environment and account it will use before it changes anything, and to stop and ask you when a command exits 3 or 7.
+
+For configuration data, the `ppdo-cli-data` skill tells the agent to show you the plan (`dv data import --check`) before an import and each delete (`dv data delete --check`) before a delete, and never to pass `--yes` to `dv data delete` without your approval for that run.
 
 ## When the agent is blocked
 

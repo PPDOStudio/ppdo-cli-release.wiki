@@ -39,7 +39,7 @@ This writes `.ppdo-cli.json` at the git root:
 }
 ```
 
-You can commit it. It names environments, not URLs, so each person needs environments with those names in their own configuration. `ppdo-cli env unpin` removes it.
+You can commit it. It names environments, not URLs, so each person needs environments with those names in their own configuration. `ppdo-cli env unpin` removes the pins, and deletes the file only when nothing else is in it. `env pin` keeps the other keys of the file, such as `plugins` (see [Configuration files](Configuration-Files#ppdo-clijson)).
 
 The order in which ppdo-cli picks an environment is: `--env`, then `PPDEVOPS_DATAVERSE` / `PPDEVOPS_DEVOPS`, then `.ppdo-cli.json`, then the default. See [Configuration files](Configuration-Files#what-wins).
 

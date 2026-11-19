@@ -44,7 +44,9 @@ An error is **one JSON object on one line on stderr**, in the same layout as Pyt
 | `hint` | What to do next, when ppdo-cli knows |
 | `service`, `status`, `code`, `request_id` | The service, HTTP status, service error code and request ID, for errors returned by Dataverse or Azure DevOps |
 
-Commands that act on many items (`dv batch`, `dv upsert`, `dv workflow enable`, and others) report a result per item, and exit 1 if any item failed.
+An error of a `dv data` command also has a `code` that a script can read, such as `schema_mismatch` or `overlay_required`. See [Configuration data in source control](Configuration-Data-in-Source-Control#errors).
+
+Commands that act on many items (`dv batch`, `dv upsert`, `dv workflow enable`, `dv data import`, and others) report a result per item, and exit 1 if any item failed.
 
 ## Exit codes
 
@@ -69,5 +71,7 @@ Commands that act on many items (`dv batch`, `dv upsert`, `dv workflow enable`, 
 | `-v`, `--verbose` | Logs each request to stderr, with secrets and tokens redacted |
 | `-q`, `--quiet` | Hides notices on stderr |
 | `--timeout <seconds>` | An overall deadline, retries included |
+
+`dv data export`, `import` and `delete` also show their progress on stderr with `-v`, and `--log-file <file>` keeps the progress, each retry, the result and the error in a file.
 
 Requests that are throttled or fail with a passing error are retried with back-off, within the deadline.

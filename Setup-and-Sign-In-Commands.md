@@ -21,11 +21,11 @@ Every command also takes the [global options](Command-Reference#global-options).
 | [`env current`](#env-current) | L | Print the environment each service resolves to, and why |
 | [`env list`](#env-list) | L | List environments with their group, mode and account |
 | [`env move`](#env-move) | L | Move an environment to another group |
-| [`env pin`](#env-pin) | L | Write .ppdo-cli.json at the git root so every agent in the repo uses these environments |
+| [`env pin`](#env-pin) | L | Pin environments in .ppdo-cli.json at the git root so every agent in the repo uses them; other keys stay |
 | [`env remove`](#env-remove) | L | Remove an environment |
 | [`env rename`](#env-rename) | L | Rename an environment |
 | [`env show`](#env-show) | L | Show one environment |
-| [`env unpin`](#env-unpin) | L | Remove .ppdo-cli.json |
+| [`env unpin`](#env-unpin) | L | Remove the environment pins from .ppdo-cli.json; the file goes only if nothing else is in it |
 | [`env update`](#env-update) | L | Change an environment's URL or DevOps project |
 | [`env use`](#env-use) | L | Make an environment the default for its service |
 | [`auth login`](#auth-login) | L | Interactive sign-in for an identity |
@@ -261,15 +261,13 @@ ppdo-cli env move [options] <name>
 
 ### env pin
 
-Write .ppdo-cli.json at the git root so every agent in the repo uses these environments.
+Pin environments in .ppdo-cli.json at the git root so every agent in the repo uses them; other keys stay.
 
 **Class:** L (Local)
 
 ```text
 ppdo-cli env pin [options] <name...>
 ```
-
-write .ppdo-cli.json at the git root so every agent in the repo uses these environments
 
 | Argument | Description |
 |---|---|
@@ -315,7 +313,7 @@ ppdo-cli env show [options] <name>
 
 ### env unpin
 
-Remove .ppdo-cli.json.
+Remove the environment pins from .ppdo-cli.json; the file goes only if nothing else is in it.
 
 **Class:** L (Local)
 

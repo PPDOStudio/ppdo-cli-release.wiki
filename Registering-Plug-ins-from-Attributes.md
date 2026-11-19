@@ -2,7 +2,7 @@
 
 ppdo-cli registers Dataverse plug-ins from attributes on the plug-in classes. You declare each step, image, Custom API and workflow activity in the code, next to the plug-in it runs, and one command makes a development environment match. It replaces spkl, and it also reads spkl's `CrmPluginRegistration` attributes, so a spkl project works without code changes.
 
-> Available from the release after 1.0.0-beta.1.
+> Available from 1.0.0-beta.2.
 
 | Command | Does | Talks to Dataverse? |
 |---|---|---|

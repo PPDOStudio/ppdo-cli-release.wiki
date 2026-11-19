@@ -38,7 +38,7 @@ steps:
     inputs:
       versionSpec: '24.x'
 
-  - script: npm install -g @ppdostudio/ppdo-cli@1.0.0-beta.0
+  - script: npm install -g @ppdostudio/ppdo-cli@1.0.0-beta.2
     displayName: Install ppdo-cli
 
   - script: >
@@ -62,7 +62,7 @@ steps:
     with:
       node-version: 24
 
-  - run: npm install -g @ppdostudio/ppdo-cli@1.0.0-beta.0
+  - run: npm install -g @ppdostudio/ppdo-cli@1.0.0-beta.2
 
   - name: Check the solution in source control matches dev
     env:
@@ -80,6 +80,7 @@ steps:
 
 - Each command exits with a meaningful code (see [Output and errors](Output-and-Errors#exit-codes)), so a pipeline step fails when a command does.
 - `dv solution import` without `--async` only starts the import. In a pipeline, pass `--async` so the step waits and fails if the import fails.
+- After the solution import, `dv data import` writes the configuration data, and `dv data delete --yes` does the deletes as a separate step. `--log-file <file>` keeps the progress and the result of each as a pipeline artifact. See [Configuration data in source control](Configuration-Data-in-Source-Control#in-a-pipeline).
 - `-o ndjson` and `-q` make output easy to process in later steps.
 - For a long-lived service account that you also use from your own machine, an identity with `--method spn` is an alternative. See [Signing in](Signing-In#sign-in-methods).
 - For Azure DevOps only, an identity with `--method pat` and `--pat-env <VAR>` reads a personal access token from that variable. See [Signing in](Signing-In#in-a-pipeline).

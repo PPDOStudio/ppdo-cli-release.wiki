@@ -161,6 +161,8 @@ The file can hold other sections too, for example the `plugins` section of [Regi
 
 A JSON schema for `config.json` ships with the package, as `schema/ppdo-cli.schema.json` (after a global install, in `@ppdostudio/ppdo-cli/schema/` under the folder `npm root -g` prints). To get completion and checks in an editor, add `"$schema"` with a path to it as the first key. ppdo-cli keeps that key when it rewrites the file, and never adds one itself. `.ppdo-cli.json` can hold a `$schema` too, which `env pin` keeps.
 
+The package also has `schema/reference-data.schema.json`, for the schema files of a `reference-data` folder. See [Configuration data in source control](Configuration-Data-in-Source-Control#the-schema-file).
+
 ## Environment variables
 
 | Variable | Effect |

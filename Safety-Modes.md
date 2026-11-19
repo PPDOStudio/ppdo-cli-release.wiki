@@ -28,6 +28,8 @@ Every command has a **class**, shown by `ppdo-cli commands` and in the [Command 
 
 For `dv api`, `ado api` and `dv batch`, ppdo-cli checks each request, and each part of a `$batch`, on its own.
 
+`dv data import` and `dv data delete` are class W, and they also check their plan before the first write. A record delete, a link removal and a bypass of plug-ins or flows need `full`. With `--check` they send reads only, so the plan works in a `read-only` group. See [Configuration data in source control](Configuration-Data-in-Source-Control).
+
 `--dry-run` runs the same check and prints the request without sending it. A dry run of a blocked write also exits 7, so it is a safe way to ask "would this be allowed?".
 
 ## Choosing modes

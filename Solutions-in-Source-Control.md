@@ -87,3 +87,5 @@ The package type is read from the zip. `--package-type both` unpacks `MySolution
 4. In the pipeline: `ppdo-cli dv solution pack solutions/MySolution --save out/MySolution.zip --package-type managed`, then import it (see [Moving solutions between environments](Moving-Solutions-Between-Environments) and [Running in pipelines](Running-in-Pipelines)).
 
 All options: [Dataverse: solutions](Dataverse-Solution-Commands).
+
+To keep the configuration data of the solution in git too, see [Configuration data in source control](Configuration-Data-in-Source-Control).

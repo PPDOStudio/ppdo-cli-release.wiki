@@ -65,6 +65,31 @@ The file breaks a rule, for example a typo in a mode, or the same URL in two env
 **A notice about config.toml or .ppdevops.toml**
 These are files from earlier versions. ppdo-cli doesn't read them. Set up again with the `identity`, `group` and `env` commands, then delete the old files.
 
+## Configuration data
+
+These are errors of the `dv data` commands. See [Configuration data in source control](Configuration-Data-in-Source-Control#errors) for the full list.
+
+**"the folder has overlays (…): give --overlay &lt;name&gt; or --no-overlay" (exit code 2)**
+The folder has values for single environments, so each import must say which to use. Pass `--overlay <name>` for the target environment, or `--no-overlay` for the base values only.
+
+**"a data file header does not agree with the schema; the schema changed after the export" (exit code 1)**
+A schema file changed and the data files were not exported again. Run `ppdo-cli dv data export <folder>` against the source environment, commit the result, then import.
+
+**"a lookup has no target in the environment" (exit code 1)**
+The error lists each record and column. No write was sent. Import the table of the target too, give the GUID that the target has in that environment in an overlay, or set `missingLookup: skip` for the column in the schema file.
+
+**"dv data delete needs a confirmation: no person at a terminal can give it" (exit code 7)**
+`dv data delete` waits for a person to type `delete`. Run it yourself at a terminal. In a pipeline, review `dv data delete --check` first, then pass `--yes`.
+
+**"blocked: the plan has requests that need mode 'full'" (exit code 7)**
+A record delete, a link removal and a bypass of plug-ins or flows need a `full` group (with `--client-id`: `--mode full`). The error lists what needs it. See [Safety modes](Safety-Modes).
+
+**"this command runs against one environment" or "writes go to one environment at a time" (exit code 2)**
+A `reference-data` folder has one source environment, and a run has one target. Pass `--env` with one name, and no `--group`.
+
+**An import right after a solution import waits**
+A new or changed table can need some minutes before it accepts bulk requests. The import waits and sends the request again. Run with `-v` or `--log-file <file>` to see the progress.
+
 ## PowerShell
 
 **A list such as `--env dev,uat` or `--select name,accountnumber` doesn't work**
