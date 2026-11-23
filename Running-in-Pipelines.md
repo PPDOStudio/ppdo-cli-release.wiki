@@ -38,7 +38,7 @@ steps:
     inputs:
       versionSpec: '24.x'
 
-  - script: npm install -g @ppdostudio/ppdo-cli@1.0.0-beta.2
+  - script: npm install -g @ppdostudio/ppdo-cli@1.0.0-beta.6
     displayName: Install ppdo-cli
 
   - script: >
@@ -62,7 +62,7 @@ steps:
     with:
       node-version: 24
 
-  - run: npm install -g @ppdostudio/ppdo-cli@1.0.0-beta.2
+  - run: npm install -g @ppdostudio/ppdo-cli@1.0.0-beta.6
 
   - name: Check the solution in source control matches dev
     env:

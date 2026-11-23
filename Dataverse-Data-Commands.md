@@ -383,6 +383,7 @@ See [Deletes](Configuration-Data-in-Source-Control#deletes).
 | `--only <name>[,<name>...]` | Delete only in these tables and relationships |
 | `--check` | List each delete, write nothing; exit 6 if a delete is necessary |
 | `--yes` | Delete with no confirmation (for a pipeline; review `--check` first) |
+| `--environment-name <name>` | Use the `<table>`.`<name>`.yaml file of each table with perEnvironment (as the import does) |
 | `--batch-size <n>` | Records in one deactivate request, 1 to 1000 (default 100) |
 | `--parallel <n>` | Requests at the same time, 1 to 16 (default 8) |
 | `--log-file <file>` | Write the progress, each failure and retry, the result and the error to this file |
@@ -429,7 +430,7 @@ ppdo-cli dv data import [options] <folder>
 
 make the target environment equal to a reference-data folder (writes only the differences)
 
-Makes a plan first: it reads the scope of each table, compares each record, and stops before the first write if a lookup has no target or a header does not agree with the schema. Then creates (CreateMultiple, with the GUID of the file), updates (UpdateMultiple), files and links. An import with no differences sends no write; a stopped import can run again. `--check` shows the plan and writes nothing: exit 6 if changes are necessary. The import never deletes a record or removes a link: dv data delete does that, and the plan warns when the delete modes give work. If the folder has overlays, give `--overlay <name>` or `--no-overlay`. One environment only. `--verbose` shows the progress on stderr (each wave, request and failure); `--log-file` keeps it in a file, with the result, for a pipeline artifact.
+Makes a plan first: it reads the scope of each table, compares each record, and stops before the first write if a lookup has no target or a header does not agree with the schema. Then creates (CreateMultiple, with the GUID of the file), updates (UpdateMultiple), files and links. An import with no differences sends no write; a stopped import can run again. `--check` shows the plan and writes nothing: exit 6 if changes are necessary. The import never deletes a record or removes a link: dv data delete does that, and the plan warns when the delete modes give work. If the folder has overlays, give `--overlay <name>` or `--no-overlay`, or `--environment-name <name>`, which also selects data/tables/`<table>`.`<name>`.yaml for each table with perEnvironment. One environment only. A table with write: create (a seed table) only creates missing records; a record that exists and is different is listed as kept and not changed. `--write-upsert` also updates those records. `--verbose` shows the progress on stderr (each wave, request and failure); `--log-file` keeps it in a file, with the result, for a pipeline artifact.
 
 See [Import](Configuration-Data-in-Source-Control#import).
 
@@ -443,7 +444,9 @@ See [Import](Configuration-Data-in-Source-Control#import).
 | `--check` | Show the plan, write nothing; exit 6 if changes are necessary |
 | `--overlay <name>` | Put the values of data/overlays/`<name>` on top of the base |
 | `--no-overlay` | Use the base only (needed when the folder has overlays and no `--overlay`) |
+| `--environment-name <name>` | The data of this environment: its overlay (if any) and the `<table>`.`<name>`.yaml file of each table with perEnvironment; not with `--overlay` |
 | `--continue-on-error` | After a record fails, continue with the records that do not depend on it |
+| `--write-upsert` | Import each table with write: create (a seed table) as write: upsert: also update the records that exist |
 | `--batch-size <n>` | Records in one bulk request, 1 to 1000 (default 100) |
 | `--parallel <n>` | Requests at the same time, 1 to 16 (default 8) |
 | `--log-file <file>` | Write the progress, each failure and retry, the result and the error to this file |

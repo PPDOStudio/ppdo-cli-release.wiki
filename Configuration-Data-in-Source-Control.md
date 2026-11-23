@@ -17,7 +17,8 @@ Configuration data (reference data) is the records that a solution needs in each
 - **The export reads one source environment**, usually development, and writes the files. It writes only the files whose bytes change, so one changed value is one changed line in a pull request.
 - **The import makes a plan first.** It reads the target, compares each record, and then sends only the differences. An import with nothing different sends no write. An import that stopped can run again: there is no state file.
 - **The import never deletes.** Deletes are a separate command, `dv data delete`, with a confirmation.
-- **A record is its GUID.** Each record has the same GUID in each environment: the import creates a record with the GUID of the file. A lookup is the GUID of its target. A GUID that is different in one environment (a currency, a team, a business unit) goes in an [overlay](#values-for-one-environment-overlays).
+- **A record is its GUID.** Each record has the same GUID in each environment: the import creates a record with the GUID of the file. A lookup is the GUID of its target. A GUID that is different in one environment (a currency, a team) goes in an [overlay](#values-for-one-environment-overlays). The root business unit is an [expression](#the-root-business-unit-an-expression), and a security role is its [root role](#roles-of-teams-and-users), so these need no overlay.
+- **Three patterns.** Use one data file for a table that is the same in each environment. Add an [overlay](#values-for-one-environment-overlays) when some values differ in an environment. Use a [file for each environment](#records-for-one-environment-perenvironment) when the records differ.
 
 Each command runs against one environment. `--group` and `--env` with several names are refused.
 
@@ -41,6 +42,8 @@ MySolution/
         contoso_template.yaml        layout record: the header only
         contoso_template/
           0d3f2c1e-5b7a-4c1d-9e2f-3a4b5c6d7e8f.yaml    layout record: one file for each record
+        queue.yaml                   perEnvironment: the default file
+        queue.Contoso_Prod.yaml      perEnvironment: the records of one environment (you write these)
       relationships/
         contoso_item_tag.yaml        one file for each many-to-many relationship
       files/
@@ -119,7 +122,7 @@ The smallest schema file has `version`, `table` and `columns`.
 | `layout` | `table` (one data file for the table) or `record` (one data file for each record) | `table` |
 | `filter` | An OData `$filter` expression. The records that it selects are the scope of the table. | all records |
 | `fetchXmlFilter` | FetchXML `<filter>` and `<link-entity>` elements, or a full CMT `<fetch>` document. Not together with `filter`. | |
-| `write` | `upsert`, or `create` (create a record that is missing, and never change a record that exists) | `upsert` |
+| `write` | `upsert`, or `create`: a seed table. See [Seed tables](#seed-tables). | `upsert` |
 | `nullValues` | `clear`: a `null` in the file removes the value in the target. `ignore`: a `null` changes nothing. | `clear` |
 | `missingLookup` | `error`: stop the plan when a lookup target is not found. `skip`: leave that column out of the write, with a warning. | `error` |
 | `delete.mode` | `off`, `manifest` or `mirror`. See [Deletes](#deletes). | `off` |
@@ -128,8 +131,9 @@ The smallest schema file has `version`, `table` and `columns`.
 | `bypass.steps` | Plug-in step IDs to skip | |
 | `bypass.flows` | `true`: do not start cloud flows for the writes of this table | `false` |
 | `batchSize` | Records in one bulk request, 1 to 1000 | `--batch-size` (100) |
+| `perEnvironment` | `true`: the table can have a data file for each environment. See [Records for one environment](#records-for-one-environment-perenvironment). Not with `layout: record`. | `false` |
 | `files.name` | The file name pattern of the files in `data/files/<table>`. See [File and image columns](#file-and-image-columns). | `{$id}.{$column}.{$ext}` |
-| `relationships[].name` | The schema name of a many-to-many relationship. Write it in the schema file of one of its two tables only. The other table must also have a schema file. | |
+| `relationships[].name` | The schema name of a many-to-many relationship. Write it in the schema file of one of its two tables only. The other table must also have a schema file, except `role` for a [role link](#roles-of-teams-and-users). | |
 | `relationships[].delete.mode` | `off` (only add links), `manifest` or `mirror` | `off` |
 
 Column options, in a `- name: <column>` entry:
@@ -189,6 +193,7 @@ records:
 - Each column has a line. A column with no value is `null`.
 - A choice is its number, and a lookup is the GUID of its target. The label or the name is a comment, which the import ignores.
 - A lookup with more than one target table (owner, customer, regarding) is a map: `ownerid: { $table: team, teamid: 0b8e5c5e-3c56-4f0e-9d3a-6a8f4f1d2b11 } # Records Team`.
+- A date-only column is `"2025-05-20"`. A date-only column with the behavior UserLocal is a date and time in UTC, for example `"2025-06-30T14:00:00Z"` (1 July in New Zealand). Export such tables again if you exported them with a version before 1.0.0-beta.4.
 
 You can edit a data file by hand. The import reads any valid YAML, and the next export writes the standard form again.
 
@@ -225,6 +230,47 @@ links:
 ```
 
 The import only adds links, unless the relationship has a delete mode.
+
+### The root business unit: an expression
+
+> Available from 1.0.0-beta.6.
+
+Each environment makes its own root business unit, so its GUID is different in each environment. A lookup to it can be the expression `{ $expr: businessunit.root }` in place of a GUID:
+
+```yaml
+records:
+  - businessunitid: 7f1d2c3b-4a59-4687-9a0b-1c2d3e4f5a6b
+    name: Contoso Sales
+    parentbusinessunitid: { $expr: businessunit.root }
+```
+
+- The import finds the business unit with no parent in the target environment, one time in a run, and uses its GUID.
+- You can use it in a data file or an overlay, on a lookup that can point to `businessunit`. An unknown name, other keys, or a lookup to a different table is `data_invalid` (`overlay_invalid` in an overlay).
+- The environment must have exactly one business unit with no parent, else `unresolved_lookup`.
+- The export never writes an expression: it writes the GUID. Write the expression by hand, and do not export into a folder that has it.
+
+### Roles of teams and users
+
+> Available from 1.0.0-beta.6.
+
+Dataverse makes a copy of each security role in each business unit, and the copy has a different GUID in each environment. The links of `teamroles_association` and `systemuserroles_association` thus keep the **root role**: the role of the root business unit, which has the same GUID in each environment because it comes from the solution.
+
+```yaml
+relationship: teamroles_association
+from: team
+to: role
+links:
+  - from: 0b8e5c5e-3c56-4f0e-9d3a-6a8f4f1d2b11 # Records Team
+    to:
+      - 5e8a1f3c-7b2d-4e9a-8c61-0f4d2b7a9e13 # Basic User
+```
+
+- The export writes the root role of each link.
+- The import links the copy of that root role in the business unit of the team or user. When the run creates the team, its business unit, or moves the team, the import finds the copy after the creates.
+- No schema file for `role` is necessary. The import never writes a role.
+- A role that the environment does not have, or a business unit with no copy of the role, is `unresolved_lookup`.
+- A delete mode compares the copies, so `mirror` and the deletion log work as for other links.
+- A file that has the GUID of a copy also works: the import uses its root role. If you exported role links with a version before 1.0.0-beta.6, export them again.
 
 ### File and image columns
 
@@ -286,10 +332,10 @@ ppdo-cli dv data import MySolution/reference-data --env test
   "folder": "MySolution/reference-data",
   "overlay": null,
   "checked_only": true,
-  "summary": { "create": 1, "update": 1, "link": 0, "unchanged": 4998, "unmanaged": 2, "skipped": 0, "failed": 0 },
+  "summary": { "create": 1, "update": 1, "link": 0, "kept": 0, "unchanged": 4998, "unmanaged": 2, "skipped": 0, "failed": 0 },
   "tables": [
     {
-      "table": "contoso_item", "create": 1, "update": 1, "unchanged": 4998, "unmanaged": 2, "skipped": 0, "failed": 0,
+      "table": "contoso_item", "create": 1, "update": 1, "kept": 0, "unchanged": 4998, "unmanaged": 2, "skipped": 0, "failed": 0,
       "changes": [
         { "action": "create", "key": { "contoso_itemid": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d" }, "name": "Alpine Module 05001" },
         { "action": "update", "key": { "contoso_itemid": "0d3f2c1e-5b7a-4c1d-9e2f-3a4b5c6d7e8f" }, "name": "Compact Valve 00042",
@@ -311,6 +357,16 @@ ppdo-cli dv data import MySolution/reference-data --env test
 - Run the import after the solution import, so that the tables and columns exist. A new or changed table can need some minutes before it accepts bulk requests: the import waits and tries again.
 - Do not run two imports into one environment at the same time.
 
+With `--environment-name <name>`, the output also has `environment`: the name, the overlay that the import used (or `null`), and the data files of the [environment](#records-for-one-environment-perenvironment).
+
+### Seed tables
+
+A table with `write: create` is a seed table: the import creates each missing record, and never changes a record that exists. Use it for start values that each environment then changes.
+
+- A record that exists and is different from the file is in `changes` as `kept`, with its differences in `columns`, and in the count `kept`. The import does not write it, and `--check` does not exit with code 6 for it.
+- `--write-upsert` imports each seed table as `write: upsert` for one run, so the import also updates those records. With `--only`, only the tables of the list. A column with `write: create` stays create-only.
+- Do not give a seed table the delete mode `mirror`: the import warns.
+
 ### A value of `null`
 
 | Case | `nullValues: clear` (default) | `nullValues: ignore` |
@@ -328,7 +384,7 @@ Correct the data and run the same import again. It sends only what remains.
 
 ## Values for one environment: overlays
 
-`data/overlays/<name>/tables/<table>.yaml` holds only the values that differ in one environment. `<name>` is lower-case letters, digits and `-`. It has no tie to the ppdo-cli environment names, and one overlay can serve several environments.
+`data/overlays/<name>/tables/<table>.yaml` holds only the values that differ in one environment. `<name>` starts with a letter or a digit, then has letters, digits, `_` and `-`, so it can be the name of a pipeline environment, for example `Contoso_Test`. Give it with the same case. Two names that differ only in case are refused. It has no tie to the ppdo-cli environment names, and one overlay can serve several environments.
 
 ```yaml
 table: contoso_item
@@ -344,10 +400,38 @@ ppdo-cli dv data import MySolution/reference-data --env prod --overlay productio
 ```
 
 - An overlay names a record by its GUID and replaces the listed columns of that record. Then the import makes its plan from the result.
-- When the folder has an overlay, each import needs `--overlay <name>` or `--no-overlay`. Without one, it stops with `overlay_required`. This prevents a production import that writes development values because an option was missing.
-- An overlay cannot add or delete records, and it has no relationship files and no file values.
+- When the folder has an overlay, each import needs `--overlay <name>`, `--no-overlay` or `--environment-name <name>`. Without one, it stops with `overlay_required`. This prevents a production import that writes development values because an option was missing.
+- `--environment-name <name>` uses the overlay `<name>` when it exists, and the base when it does not. It is the option for a pipeline that runs the same step in each environment (see [Records for one environment](#records-for-one-environment-perenvironment)).
+- An overlay cannot add or delete records, and it has no relationship files and no file values. For records that are different in an environment, use `perEnvironment`.
 - Overlays are in source control: do not put secrets in them.
 - The export always writes the base and never changes an overlay.
+
+## Records for one environment: perEnvironment
+
+> Available from 1.0.0-beta.6.
+
+Some tables have different records in each environment, for example queues, with more queues in production. Give such a table `perEnvironment: true` in its schema file. Then it can have a data file for each environment beside its default file:
+
+```
+data/tables/
+  queue.yaml                  the default file: the export writes it, and it must exist
+  queue.Contoso_Test.yaml     all the records of Contoso_Test
+  queue.Contoso_Prod.yaml     all the records of Contoso_Prod
+```
+
+```
+ppdo-cli dv data import MySolution/reference-data --env prod --environment-name Contoso_Prod --check
+```
+
+- `--environment-name <name>` on `import` and `delete` selects `data/tables/<table>.<name>.yaml` for each table with `perEnvironment`, and the default file when that file does not exist. The import never reads the files of other environments.
+- On `import`, the same name also selects the overlay `<name>` when it exists, and it applies on top of the selected file. A name with no overlay and no file is not an error: the import uses the base.
+- `--environment-name` cannot be used with `--overlay` or `--no-overlay`: it selects the overlay itself.
+- An environment file has the same format as the default file and holds all the records of that environment. One GUID can be in several files.
+- The export writes only the default file, and keeps each environment file as it is. You write the environment files.
+- The relationship files are for all environments. A link whose record is not in the selected file is skipped.
+- The delete modes use the selected file: with `mirror`, a record in the scope that is not in the file of the environment is deleted. The deletion log is one for each table.
+- A file `<table>.<name>.yaml` of a table without `perEnvironment` gives a warning. A table with `perEnvironment` and no default file is `data_invalid`.
+- Use one name for the overlays, the environment files and the pipeline environments, for example `--environment-name $(Environment.Name)` in a deployment job of Azure Pipelines.
 
 ## Deletes
 
@@ -397,7 +481,7 @@ ppdo-cli dv data delete MySolution/reference-data --env test
 - `delete.action: deactivate` deactivates the record instead: mode `read-write` is sufficient. Use it for records that business records point to.
 - A delete that Dataverse refuses (for example, a record that is in use) does not stop the other deletes. It is in `failures`, and the exit code is 1. Because the log never changes, each later run tries it again.
 - `--delete-log-file <file>` writes each record that this run deleted or deactivated, and each link that it removed, to a JSON file. The file has `folder`, `environment`, `time`, `records` and `links`.
-- The delete reads the base only: it needs no `--overlay`.
+- The delete never reads an overlay: it needs no `--overlay`. For a table with `perEnvironment`, give the same `--environment-name` as the import.
 
 There is no delete maximum. With `mirror`, an empty or incomplete data file deletes each record in the scope. Always read `--check` first.
 
@@ -445,7 +529,7 @@ steps:
       --tenant contoso.onmicrosoft.com
       --client-id $(clientId)
       --mode read-write
-      --overlay uat
+      --environment-name UAT
       --log-file $(Build.ArtifactStagingDirectory)/reference-data.log
     displayName: Import configuration data into UAT
     env:
@@ -457,6 +541,7 @@ steps:
       --tenant contoso.onmicrosoft.com
       --client-id $(clientId)
       --mode full
+      --environment-name UAT
       --yes
       --delete-log-file $(Build.ArtifactStagingDirectory)/deleted.json
     displayName: Delete configuration data in UAT
@@ -464,7 +549,7 @@ steps:
       PPDEVOPS_CLIENT_SECRET: $(clientSecret)
 ```
 
-- Leave out `--overlay` when the folder has no overlays.
+- `--environment-name UAT` uses the overlay `UAT` and the files `<table>.UAT.yaml` when they exist. In place of it, use `--overlay <name>` for an overlay only, or leave both out when the folder has no overlays and no table with `perEnvironment`.
 - No person can confirm in a pipeline. Run `dv data delete --check` in the pull request or in an earlier stage, so that a person sees what the pipeline will delete.
 - In a pull request build, `dv data export <folder> --check` against the development environment fails the step when the files are out of date.
 - Each command exits with a code other than 0 when it did not do all of its work, so the step fails.
@@ -476,11 +561,12 @@ An error of `dv data` has a `code`, in the same JSON error on stderr as each oth
 | Exit code | `code` | When | What to do |
 |---|---|---|---|
 | 1 | `rows_failed` | Records failed. See `failures` in the output. | Correct the data or the target, and run again |
-| 1 | `unresolved_lookup` | A lookup target is not in the target environment. No write was sent. | Import the target table too, give the GUID of that environment in an overlay, or set `missingLookup: skip` |
+| 1 | `unresolved_lookup` | A lookup target is not in the target environment, the environment does not have exactly one root business unit for `businessunit.root`, or a role has no copy in the business unit. No write was sent. | Import the target table too, give the GUID of that environment in an overlay, or set `missingLookup: skip` |
 | 1 | `schema_mismatch` | A data file does not agree with its schema file | Export again from the source, commit, then import |
 | 2 | `schema_invalid` | A schema file is not valid, or is missing | Correct it. `init` makes a first file. |
 | 2 | `data_invalid` | A data file or a deletion log is not valid | Correct the file, or export again |
-| 2 | `overlay_required`, `overlay_not_found`, `overlay_invalid` | See [overlays](#values-for-one-environment-overlays) | Pass `--overlay <name>` or `--no-overlay`, or correct the overlay file |
+| 2 | `overlay_required`, `overlay_not_found`, `overlay_invalid` | See [overlays](#values-for-one-environment-overlays) | Pass `--overlay <name>`, `--no-overlay` or `--environment-name <name>`, or correct the overlay file |
+| 2 | (usage error) | `--environment-name` together with `--overlay` or `--no-overlay` | Give only `--environment-name` |
 | 2 | `file_missing`, `file_too_large` | A file that a record names is not in `data/files/<table>`, or is larger than 40 MB | Export again, or add the file |
 | 2 | `file_name_conflict` | A file name pattern gives one path to two files | Add `{$id}` to the pattern |
 | 2 | `cmt_schema_missing` | `convert` found no CMT schema | Pass `--cmt-schema` |

@@ -70,13 +70,16 @@ These are files from earlier versions. ppdo-cli doesn't read them. Set up again 
 These are errors of the `dv data` commands. See [Configuration data in source control](Configuration-Data-in-Source-Control#errors) for the full list.
 
 **"the folder has overlays (…): give --overlay &lt;name&gt; or --no-overlay" (exit code 2)**
-The folder has values for single environments, so each import must say which to use. Pass `--overlay <name>` for the target environment, or `--no-overlay` for the base values only.
+The folder has values for single environments, so each import must say which to use. Pass `--overlay <name>` for the target environment, or `--no-overlay` for the base values only. In a pipeline, `--environment-name <name>` selects the overlay of that name when it exists.
+
+**"--environment-name cannot be used with --overlay or --no-overlay" (exit code 2)**
+`--environment-name` selects the overlay itself. Give only `--environment-name`.
 
 **"a data file header does not agree with the schema; the schema changed after the export" (exit code 1)**
 A schema file changed and the data files were not exported again. Run `ppdo-cli dv data export <folder>` against the source environment, commit the result, then import.
 
 **"a lookup has no target in the environment" (exit code 1)**
-The error lists each record and column. No write was sent. Import the table of the target too, give the GUID that the target has in that environment in an overlay, or set `missingLookup: skip` for the column in the schema file.
+The error lists each record and column. No write was sent. Import the table of the target too, give the GUID that the target has in that environment in an overlay, or set `missingLookup: skip` for the column in the schema file. For `{ $expr: businessunit.root }`, the environment must have exactly one business unit with no parent. For a role link, the business unit of the team or user must have a copy of the role: import the solution with the role first.
 
 **"dv data delete needs a confirmation: no person at a terminal can give it" (exit code 7)**
 `dv data delete` waits for a person to type `delete`. Run it yourself at a terminal. In a pipeline, review `dv data delete --check` first, then pass `--yes`.
